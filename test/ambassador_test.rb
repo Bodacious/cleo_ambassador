@@ -80,6 +80,18 @@ class AmbassadorTest < Minitest::Test
     end
   end
 
+  test "#entity when called by an outside caller raises NoMethodError" do
+    entity = stub("TestFoo")
+
+    assert_raises(NoMethodError) { TestFooAmbassador.new(entity).entity }
+  end
+
+  test "#entity when checked by an outside caller is not a public method" do
+    entity = stub("TestFoo")
+
+    refute_respond_to TestFooAmbassador.new(entity), :entity
+  end
+
   test "#inspect includes the class name" do
     entity = stub("TestFoo", foo: "foo-value", fizz: "fizz-value", buzz: "buzz-value")
     ambassador = TestFooAmbassador.new(entity)
@@ -112,6 +124,20 @@ class AmbassadorTest < Minitest::Test
     ambassador_b = TestFooAmbassador.new(entity)
 
     assert_equal ambassador_a, ambassador_b
+  end
+
+  test "#== when the other Ambassador represents a different entity returns false" do
+    ambassador_a = TestFooAmbassador.new(stub("TestFooA"))
+    ambassador_b = TestFooAmbassador.new(stub("TestFooB"))
+
+    refute_equal ambassador_a, ambassador_b
+  end
+
+  test "#== when other is not an Ambassador returns false" do
+    entity = stub("TestFoo")
+    impostor = stub("Impostor", entity: entity)
+
+    refute_equal TestFooAmbassador.new(entity), impostor
   end
 
   test "#to_ambassador returns self" do
