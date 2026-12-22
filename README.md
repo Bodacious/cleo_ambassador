@@ -67,6 +67,7 @@ ambassador.created_at # => 2025-01-01 12:34:56 UTC
 - The ambassador instance is frozen in the constructor.
 - Only methods declared with `expose` are generated and forwarded to the entity.
 - Values returned from exposed properties are frozen.
+- The wrapped entity is never available to callers.
 - Property names ending in `!` or `=` cannot be exposed, and raise `Ambassadors::InvalidPropertyError`.
 
 ### `expose` DSL
@@ -80,7 +81,8 @@ end
 ### Custom methods
 
 Ambassador subclasses are ordinary Ruby classes, so you can define your own methods alongside exposed properties.
-The wrapped entity is available via `entity`.
+Inside those methods, the wrapped entity is available via `entity`.
+`entity` is protected, so callers outside the ambassador cannot reach it.
 
 ```ruby
 class UserAmbassador < Ambassador
@@ -90,6 +92,10 @@ class UserAmbassador < Ambassador
     "#{entity.first_name} #{entity.last_name}"
   end
 end
+
+ambassador = UserAmbassador.new(user)
+ambassador.full_name # => "Ada Lovelace"
+ambassador.entity    # => NoMethodError
 ```
 
 ### `#to_ambassador`

@@ -72,13 +72,12 @@ module Ambassadors
       freeze
     end
 
-    # @return [Object] the wrapped domain entity
-    def entity
-      @__entity__
-    end
-
+    # Whether +other+ is an Ambassador wrapping an equal entity.
+    #
+    # @param other [Object]
+    # @return [Boolean]
     def ==(other)
-      other.respond_to?(:entity) && entity == other.entity
+      other.is_a?(::Ambassador) && entity == other.entity
     end
 
     # String representation showing exposed fields and their values.
@@ -93,6 +92,16 @@ module Ambassadors
     # @return [Ambassador]
     def to_ambassador
       self
+    end
+
+    protected
+
+    # The wrapped domain entity.
+    # Available to Ambassadors, but never to their callers.
+    #
+    # @return [Object]
+    def entity
+      @__entity__
     end
 
     private
