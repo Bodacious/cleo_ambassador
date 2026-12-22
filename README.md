@@ -62,6 +62,15 @@ ambassador.email      # => "user@example.com"
 ambassador.created_at # => 2025-01-01 12:34:56 UTC
 ```
 
+### Optional entities
+
+When the entity may be `nil`, use `try_new`. It returns `nil` for a `nil` entity, and otherwise behaves like `new`,
+forwarding any further arguments.
+
+```ruby
+UserAmbassador.try_new(User.find_by(email: "user@example.com")) # => nil when no user matches
+```
+
 ### Key properties
 
 - The ambassador instance is frozen in the constructor.

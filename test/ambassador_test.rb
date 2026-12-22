@@ -92,6 +92,30 @@ class AmbassadorTest < Minitest::Test
     refute_respond_to TestFooAmbassador.new(entity), :entity
   end
 
+  test ".try_new returns nil when the entity is nil" do
+    assert_nil TestFooAmbassador.try_new(nil)
+  end
+
+  test ".try_new wraps a present entity, forwarding constructor arguments" do
+    ambassador_class = Class.new(Ambassador) do
+      attr_reader :version
+
+      def initialize(entity, version:)
+        @version = version
+        super(entity)
+      end
+
+      expose :festive
+    end
+    entity = stub("TestFoo", festive: "ho-ho")
+
+    ambassador = ambassador_class.try_new(entity, version: 2)
+
+    assert_instance_of ambassador_class, ambassador
+    assert_equal "ho-ho", ambassador.festive
+    assert_equal 2, ambassador.version
+  end
+
   test "#inspect includes the class name" do
     entity = stub("TestFoo", foo: "foo-value", fizz: "fizz-value", buzz: "buzz-value")
     ambassador = TestFooAmbassador.new(entity)

@@ -49,6 +49,21 @@ module Ambassadors
         end
       end
 
+      # Wraps the entity like +new+, or returns +nil+ when it is +nil+.
+      # Any further arguments are forwarded to +new+.
+      #
+      # @param entity [Object, nil] the internal domain object being wrapped
+      # @return [Ambassador, nil] +nil+ when +entity+ is +nil+
+      #
+      # @example Wrapping a lookup that may not find a record
+      #   user = User.find_by(id: user_id)
+      #   UserAmbassador.try_new(user) # => nil when user is nil
+      def try_new(entity, ...)
+        return if entity.nil?
+
+        new(entity, ...)
+      end
+
       private :instance_eval, :instance_exec
 
       private
